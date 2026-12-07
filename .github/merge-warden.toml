@@ -1,0 +1,60 @@
+schemaVersion = 1
+
+# Merge Warden policy for {{repo_name}}.
+# Read from the default branch on every PR event: changes apply once merged.
+
+[policies.pullRequests.prTitle]
+required = true
+label_if_missing = "pr-issue: invalid-title-format"
+
+[policies.pullRequests.workItem]
+required = true
+label_if_missing = "pr-issue: missing-work-item"
+
+[policies.pullRequests.prSize]
+enabled = true
+fail_on_oversized = false
+label_prefix = "size: "
+add_comment = true
+# NOTE: patterns are matched as substrings/suffixes, not globs.
+excluded_file_patterns = [".md", ".lock"]
+
+[policies.pullRequests.wip]
+enforce_wip_blocking = true
+wip_label = "status: work-in-progress"
+wip_title_patterns = ["WIP", "wip:", "[wip]", "Draft:", "draft:"]
+
+[policies.pullRequests.prState]
+enabled = true
+draft_label = "status: draft"
+review_label = "status: in-review"
+approved_label = "status: approved"
+
+# Release Regent opens the release PRs. Its body has no issue reference and the
+# changelog can be large, so let the bot skip those two checks.
+[policies.bypassRules.work_items]
+enabled = true
+users = ["gg-release-regent[bot]", "renovate[bot]"]
+
+[policies.bypassRules.size]
+enabled = true
+users = ["gg-release-regent[bot]", "renovate[bot]"]
+
+[change_type_labels]
+enabled = true
+
+[change_type_labels.conventional_commit_mappings]
+feat = ["type: feat"]
+fix = ["type: fix"]
+docs = ["type: docs"]
+chore = ["type: chore"]
+
+[change_type_labels.fallback_label_settings]
+name_format = "type: {change_type}"
+create_if_missing = true
+
+[change_type_labels.detection_strategy]
+exact_match = true
+prefix_match = true
+description_match = false
+common_prefixes = ["type: "]

@@ -1,0 +1,143 @@
+# RepoRoller template manifest for the team demo.
+#
+# Published to glitchgrove/template-demo-service by scripts/10-publish-template.sh.
+# A repository created from this template is immediately governed by
+# Merge Warden (.github/merge-warden.toml) and Release Regent (.release-regent.toml),
+# because both GitHub Apps are installed on *all* glitchgrove repositories.
+
+default_visibility = "private"
+
+[template]
+name = "template-demo-service"
+description = "Demo service: PR hygiene via Merge Warden and automated releases via Release Regent"
+author = "Platform Team"
+tags = ["demo", "service", "merge-warden", "release-regent"]
+
+[variables.service_description]
+description = "One-line description of what the service does"
+required = true
+example = "Says hello to people"
+
+[variables.owner_team]
+description = "Team that owns the service"
+required = true
+example = "platform"
+default = "platform"
+
+# ---------------------------------------------------------------------------
+# Labels used by Merge Warden. Creating them up front gives them nice colours
+# (GitHub would otherwise auto-create them grey the first time they are used).
+# ---------------------------------------------------------------------------
+[[labels]]
+name = "pr-issue: invalid-title-format"
+color = "d93f0b"
+description = "PR title does not follow Conventional Commits"
+
+[[labels]]
+name = "pr-issue: missing-work-item"
+color = "d93f0b"
+description = "PR description does not reference a work item"
+
+[[labels]]
+name = "status: work-in-progress"
+color = "fbca04"
+description = "PR is marked as work in progress"
+
+[[labels]]
+name = "status: draft"
+color = "c5def5"
+description = "PR is a draft"
+
+[[labels]]
+name = "status: in-review"
+color = "0e8a16"
+description = "PR is waiting for review"
+
+[[labels]]
+name = "status: approved"
+color = "0e8a16"
+description = "PR has been approved"
+
+[[labels]]
+name = "size: XS"
+color = "ededed"
+description = "PR changes 1-10 lines"
+
+[[labels]]
+name = "size: S"
+color = "c2e0c6"
+description = "PR changes 11-50 lines"
+
+[[labels]]
+name = "size: M"
+color = "fef2c0"
+description = "PR changes 51-100 lines"
+
+[[labels]]
+name = "size: L"
+color = "f9d0c4"
+description = "PR changes 101-250 lines"
+
+[[labels]]
+name = "size: XL"
+color = "e99695"
+description = "PR changes 251-500 lines"
+
+[[labels]]
+name = "size: XXL"
+color = "b60205"
+description = "PR changes more than 500 lines"
+
+[[labels]]
+name = "type: feat"
+color = "a2eeef"
+description = "A new feature"
+
+[[labels]]
+name = "type: fix"
+color = "d73a4a"
+description = "A bug fix"
+
+[[labels]]
+name = "type: docs"
+color = "0075ca"
+description = "Documentation only"
+
+[[labels]]
+name = "type: chore"
+color = "cfd3d7"
+description = "Maintenance, no functional change"
+
+# ---------------------------------------------------------------------------
+# Ruleset: main can only change through a squash-merged PR that passes the
+# MergeWarden check. Squash-only keeps "PR title == commit subject", which is
+# what Release Regent reads to calculate the next version.
+# ---------------------------------------------------------------------------
+[[rulesets]]
+name = "main-governance"
+target = "branch"
+enforcement = "active"
+
+[rulesets.conditions.ref_name]
+include = ["~DEFAULT_BRANCH"]
+exclude = []
+
+[[rulesets.rules]]
+type = "deletion"
+
+[[rulesets.rules]]
+type = "non_fast_forward"
+
+[[rulesets.rules]]
+type = "pull_request"
+required_approving_review_count = 0
+dismiss_stale_reviews_on_push = false
+require_code_owner_review = false
+require_last_push_approval = false
+required_review_thread_resolution = false
+allowed_merge_methods = ["squash"]
+
+[[rulesets.rules]]
+type = "required_status_checks"
+strict_required_status_checks_policy = false
+required_status_checks = [{ context = "MergeWarden" }]

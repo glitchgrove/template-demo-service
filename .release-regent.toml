@@ -1,0 +1,49 @@
+# Release Regent configuration for {{repo_name}} (level 5 of 5: the repo dotfile).
+#
+# Group policy from glitchgrove/.release-regent/groups/backend.toml applies
+# between the org-wide global.toml and this file.
+group = "backend"
+
+[core]
+# The org-wide global.toml sets "vGLOBAL-"; the backend group resets it to "v".
+# Pinned here as well so the demo never depends on that chain.
+version_prefix = "v"
+
+[core.branches]
+main = "main"
+
+[versioning]
+allow_override = true
+excluded_pr_authors = ["renovate[bot]", "dependabot[bot]"]
+
+[release_pr]
+title_template = "chore(release): ${version}"
+body_template = """
+## Release ${version_tag}
+
+${changelog}
+
+---
+${commit_count} commit(s) since the previous release · prepared ${date}
+"""
+draft = false
+auto_detect_manifests = true
+
+[[release_pr.manifest_files]]
+path = "VERSION"
+format = "plain_text"
+version_key = "([0-9]+\\.[0-9]+\\.[0-9]+)"
+
+[releases]
+draft = false
+prerelease = false
+generate_notes = false
+
+[changelog]
+strategy = "internal"
+include_authors = true
+include_shas = true
+include_links = true
+
+[notifications]
+enabled = false
